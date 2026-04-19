@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="true" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#050a0e" />
+  <title>Virtual Goalkeeper – AI Pose Game</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- TensorFlow.js HARUS di-load PERTAMA -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.3.1/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/pose@0.8/dist/teachablemachine-pose.min.js"></script>
+  <meta name="description" content="Virtual Goalkeeper - AI-powered pose detection football game using Teachable Machine" />
+</head>
+<body>
+
+<!-- ── PARTICLES BG ── -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- ── SCREENS ── -->
+
+<!-- LOADING SCREEN -->
+<div id="screen-loading" class="screen active">
+  <div class="screen-inner">
+    <div class="logo-mark">⚽</div>
+    <h1 class="game-title">VIRTUAL<br><span>GOALKEEPER</span></h1>
+    <p class="subtitle">Loading Game...</p>
+    <div class="loading-spinner"></div>
+    <p id="loadingText" class="loading-text">Inisialisasi...</p>
+  </div>
+</div>
+
+<!-- MODEL LOAD SCREEN -->
+<div id="screen-modelload" class="screen">
+  <div class="screen-inner">
+    <div class="logo-mark">⚽</div>
+    <h1 class="game-title">VIRTUAL<br><span>GOALKEEPER</span></h1>
+    <p class="subtitle">Load AI Model</p>
+
+    <div class="setup-card">
+      <label>Paste Teachable Machine Model URL</label>
+      <input id="modelURL" type="text"
+        placeholder="https://teachablemachine.withgoogle.com/models/XXXXXX/"
+        value="https://teachablemachine.withgoogle.com/models/uPtj7qqFe/" />
+      <p class="hint">
+        <strong>2 Cara:</strong><br>
+        <br>
+        <strong>✅ Cara 1 (RECOMMENDED): Model Lokal</strong><br>
+        1. Download model dari Teachable Machine<br>
+        2. Extract & copy ke folder: <code>/static/model/</code><br>
+        3. Ketik: <strong>"local"</strong> atau <strong>"lokal"</strong> di input<br>
+        4. Klik LOAD MODEL<br>
+        <br>
+        <strong>⚙️ Cara 2: Model dari URL</strong><br>
+        1. Buka teachablemachine.withgoogle.com<br>
+        2. Klik Share → Copy URL<br>
+        3. Paste di sini → Klik LOAD MODEL<br>
+        <br>
+        <strong>⚠️:</strong> Model harus 3 class (kiri/kanan/tengah)
+      </p>
+    </div>
+
+    <button id="btnLoad" class="btn-primary" onclick="loadModel()">
+      <span>LOAD MODEL</span>
+    </button>
+
+    <div id="loadStatus" class="load-status"></div>
+
+    <div class="pose-guide">
+      <div class="pose-card">
+        <div class="pose-icon">⬅️</div>
+        <div>Lean LEFT<br><small>Tahan kiri &gt;60%</small></div>
+      </div>
+      <div class="pose-card center-pose">
+        <div class="pose-icon">🧍</div>
+        <div>IDLE<br><small>Tegak lurus</small></div>
+      </div>
+      <div class="pose-card">
+        <div class="pose-icon">➡️</div>
+        <div>Lean RIGHT<br><small>Tahan kanan &gt;60%</small></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LEVEL SELECT SCREEN -->
+<div id="screen-levelselect" class="screen">
+  <div class="screen-inner">
+    <div class="logo-mark">⚽</div>
+    <h1 class="game-title">Pilih<br><span>LEVEL</span></h1>
+    <p class="subtitle">Sesuaikan tingkat kesulitan</p>
+    
+    <div class="level-grid">
+      <div class="level-card" onclick="startGame('easy')">
+        <div class="level-icon">🟢</div>
+        <div class="level-title">EASY</div>
+        <div class="level-desc">Lambat & Mudah</div>
+        <div class="level-time">90 detik</div>
+      </div>
+      <div class="level-card" onclick="startGame('normal')">
+        <div class="level-icon">🟡</div>
+        <div class="level-title">NORMAL</div>
+        <div class="level-desc">Standar</div>
+        <div class="level-time">60 detik</div>
+      </div>
+      <div class="level-card" onclick="startGame('hard')">
+        <div class="level-icon">🔴</div>
+        <div class="level-title">HARD</div>
+        <div class="level-desc">Cepat & Sulit</div>
+        <div class="level-time">45 detik</div>
+      </div>
+      <div class="level-card" onclick="startGame('extreme')">
+        <div class="level-icon">💀</div>
+        <div class="level-title">EXTREME</div>
+        <div class="level-desc">Mustahil</div>
+        <div class="level-time">30 detik</div>
+      </div>
+    </div>
+
+    <button class="btn-secondary" onclick="goHome()">
+      <span>KEMBALI</span>
+    </button>
+  </div>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="screen-game" class="screen">
+
+  <!-- HUD -->
+  <div class="hud">
+    <div class="hud-block">
+      <div class="hud-label">SKOR</div>
+      <div class="hud-value" id="scoreDisplay">0</div>
+    </div>
+    <div class="hud-center">
+      <div class="timer-ring">
+        <svg viewBox="0 0 60 60">
+          <circle cx="30" cy="30" r="26" class="ring-bg"/>
+          <circle cx="30" cy="30" r="26" class="ring-fill" id="timerRing"/>
+        </svg>
+        <span id="timerDisplay">60</span>
+      </div>
+    </div>
+    <div class="hud-block right">
+      <div class="hud-label">NYAWA</div>
+      <div class="hud-value lives" id="livesDisplay">❤️❤️❤️</div>
+    </div>
+  </div>
+
+  <!-- STADIUM -->
+  <div class="stadium-wrapper">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- WEBCAM (kecil di pojok) -->
+    <div class="cam-container">
+      <video id="webcam" autoplay playsinline muted></video>
+      <canvas id="poseCanvas"></canvas>
+      <div class="cam-label">LIVE POSE</div>
+      <div class="pose-indicator" id="poseIndicator">CENTER</div>
+      <div id="debugPose" style="position:absolute;bottom:22px;left:0;right:0;z-index:5;text-align:center;font-size:0.7rem;font-weight:700;color:#ffd600;background:rgba(0,0,0,0.75);padding:3px 4px;letter-spacing:1px;"></div>
+    </div>
+  </div>
+
+  <!-- POSE BARS -->
+  <div class="pose-bars">
+    <div class="bar-wrap">
+      <div class="bar-label">◀ KIRI</div>
+      <div class="bar-outer"><div class="bar-inner left-bar" id="barLeft"></div></div>
+    </div>
+    <div class="bar-wrap right">
+      <div class="bar-label">KANAN ▶</div>
+      <div class="bar-outer"><div class="bar-inner right-bar" id="barRight"></div></div>
+    </div>
+  </div>
+
+  <!-- RESULT FLASH -->
+  <div id="resultFlash" class="result-flash"></div>
+
+  <!-- COMBO -->
+  <div id="comboDisplay" class="combo-display"></div>
+</div>
+
+<!-- GAME OVER SCREEN -->
+<div id="screen-gameover" class="screen">
+  <div class="screen-inner">
+    <div class="go-icon" id="goIcon">💀</div>
+    <h2 id="goTitle" class="go-title">GAME OVER</h2>
+    <div class="final-score-wrap">
+      <div class="final-score-label">FINAL SCORE</div>
+      <div class="final-score" id="finalScore">0</div>
+    </div>
+    <div class="final-stats" id="finalStats"></div>
+    <button class="btn-primary" onclick="restartGame()">
+      <span>MAIN LAGI</span>
+    </button>
+    <button class="btn-secondary" onclick="goHome()">
+      <span>HOME</span>
+    </button>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>
