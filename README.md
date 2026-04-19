@@ -1,8 +1,8 @@
-# 🎮 Virtual Goalkeeper - AI Pose Detection Game
+Virtual Goalkeeper - AI Pose Detection Game
 
-Sebuah game interaktif yang menggunakan **Google Teachable Machine Pose Detection** untuk mengontrol gerakan penjaga gawang dengan pose tubuh Anda.
+Sebuah game interaktif yang menggunakan Google Teachable Machine Pose Detection untuk mengontrol gerakan penjaga gawang dengan pose tubuh Anda.
 
-## 🚀 Quick Start
+ ## Quick Start
 
 ```
 1. Buka index.html di browser
@@ -11,14 +11,14 @@ Sebuah game interaktif yang menggunakan **Google Teachable Machine Pose Detectio
 4. Posisikan tubuh Anda untuk tangkap bola!
 ```
 
-## 📋 Requirements
+## Requirements
 
 - Browser modern (Chrome/Firefox/Edge)
 - Webcam
 - Model Teachable Machine dengan 3 class (kiri, kanan, tengah)
 - Internet connection
 
-## 🎯 Cara Setup Model
+## Cara Setup Model
 
 1. **Buat project di:** https://teachablemachine.withgoogle.com/
 2. **Pilih:** Pose Project
@@ -29,7 +29,7 @@ Sebuah game interaktif yang menggunakan **Google Teachable Machine Pose Detectio
 4. **Export:** Klik Share/Export → Copy link
 5. **Paste** ke game dan mainkan!
 
-## 🎮 Gameplay
+## Gameplay
 
 - **Badan ke KIRI** → Glove bergerak ke kiri
 - **Badan ke KANAN** → Glove bergerak ke kanan
@@ -38,14 +38,14 @@ Sebuah game interaktif yang menggunakan **Google Teachable Machine Pose Detectio
 - **Time limit:** 60 detik
 - **Lives:** 3 nyawa
 
-## 📊 Game Modes
+## Game Modes
 
 - **SKOR**: Point yang kamu dapat
 - **TIMER**: Sisa waktu main
 - **NYAWA**: Jumlah nyawa yang tersisa
 - **COMBO**: Tangkapan berturut-turut
 
-## 🛠️ Technical Stack
+## Technical Stack
 
 - **HTML5** - Structure
 - **CSS3** - Styling with gradients & animations
@@ -54,18 +54,9 @@ Sebuah game interaktif yang menggunakan **Google Teachable Machine Pose Detectio
 - **Teachable Machine Pose** - Pose detection API
 - **Canvas** - Game rendering
 
-## 📁 File Structure
 
-```
-static/
-├── index.html           (Main game HTML)
-├── style.css            (Game styling)
-├── game.js              (Game engine & pose detection)
-├── SETUP_GUIDE.md       (Detailed setup guide)
-└── README.md            (File ini)
-```
 
-## 🎨 Features
+## Features
 
 ✅ Real-time pose detection
 ✅ Smooth gesture recognition
@@ -78,7 +69,7 @@ static/
 ✅ Responsive design (desktop optimized)
 ✅ Auto-class detection (supports multiple class naming conventions)
 
-## 🔧 How It Works
+## How It Works
 
 1. **Model Loading**: Memuat Teachable Machine model dari URL
 2. **Pose Detection**: Deteksi pose tubuh via webcam (20fps)
@@ -87,7 +78,7 @@ static/
 5. **Collision Detection**: Cek apakah glove menyentuh bola
 6. **Scoring**: Update score, combo, & lives
 
-## 🎓 Class Detection Algorithm
+##  Class Detection Algorithm
 
 Sistem akan mencari keyword dalam class names:
 
@@ -99,7 +90,7 @@ Sistem akan mencari keyword dalam class names:
 
 Jika tidak bisa detect, akan fallback ke index: 0=kiri, 1=kanan, 2=tengah
 
-## 📱 Browser Compatibility
+## Browser Compatibility
 
 | Browser | Support | Notes |
 |---------|---------|-------|
@@ -128,7 +119,7 @@ Jika tidak bisa detect, akan fallback ke index: 0=kiri, 1=kanan, 2=tengah
 
 Lihat **SETUP_GUIDE.md** untuk tips lebih detail.
 
-## 🎯 How to Improve Model Accuracy
+## How to Improve Model Accuracy
 
 1. **Banyak samples**: 20-30+ per class
 2. **Varied poses**: Berbagai batasan & posisi
@@ -136,14 +127,14 @@ Lihat **SETUP_GUIDE.md** untuk tips lebih detail.
 4. **Consistent angle**: Kamera always di level mata
 5. **Real scenarios**: Training seperti saat main
 
-## 🚀 Performance Tips
+## Performance Tips
 
 - Model inference: ~20 FPS (tetap smooth)
 - Game rendering: 60 FPS
 - Resolution: 192×144 (optimal balance)
 - Use wired internet jika possible
 
-## 📞 Support
+## Support
 
 Jika ada issueDebug via browser console (F12):
 - Class detection logs
@@ -151,12 +142,7 @@ Jika ada issueDebug via browser console (F12):
 - FPS metrics
 - Error messages
 
-## 📄 License
+## License
 
-Free to use & modify for educational purposes
+Game Masih dalam Tahap Pengembangan
 
-## 👨‍💻 Made with ❤️ using TensorFlow.js & Teachable Machine
-
----
-
-**Let's play! ⚽🎮**
